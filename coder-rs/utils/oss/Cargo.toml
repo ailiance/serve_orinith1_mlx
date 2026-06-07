@@ -1,0 +1,17 @@
+[package]
+name = "coder-utils-oss"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-core = { workspace = true }
+coder-lmstudio = { workspace = true }
+coder-model-provider-info = { workspace = true }
+coder-ollama = { workspace = true }
+
+[lib]
+doctest = false

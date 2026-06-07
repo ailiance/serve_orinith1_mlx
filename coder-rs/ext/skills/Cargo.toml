@@ -1,0 +1,25 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-skills-extension"
+version.workspace = true
+
+[lib]
+name = "coder_skills_extension"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+coder-core = { workspace = true }
+coder-core-skills = { workspace = true }
+coder-extension-api = { workspace = true }
+coder-protocol = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

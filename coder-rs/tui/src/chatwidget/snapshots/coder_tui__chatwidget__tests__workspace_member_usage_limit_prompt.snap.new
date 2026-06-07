@@ -1,0 +1,12 @@
+---
+source: tui/src/chatwidget/tests/status_and_layout.rs
+assertion_line: 1102
+expression: popup
+---
+  Usage limit reached
+  Request a limit increase from your owner to continue using coder. Request increase?
+
+  1. Yes (y)
+› 2. No (default) (n)
+
+  Press enter to confirm or esc to go back

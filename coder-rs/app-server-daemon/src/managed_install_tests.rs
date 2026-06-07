@@ -1,0 +1,27 @@
+use pretty_assertions::assert_eq;
+
+use super::executable_identity_from_bytes;
+use super::parse_coder_version;
+
+#[test]
+fn parses_coder_cli_version_output() {
+    assert_eq!(
+        parse_coder_version("coder 1.2.3\n").expect("version"),
+        "1.2.3"
+    );
+}
+
+#[test]
+fn rejects_malformed_coder_cli_version_output() {
+    assert!(parse_coder_version("coder\n").is_err());
+}
+
+#[test]
+fn executable_identity_uses_binary_contents() {
+    let old = executable_identity_from_bytes(b"old");
+    let same = executable_identity_from_bytes(b"old");
+    let new = executable_identity_from_bytes(b"new");
+
+    assert_eq!(old, same);
+    assert_ne!(old, new);
+}

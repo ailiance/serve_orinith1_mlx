@@ -1,0 +1,20 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-extension-api"
+version.workspace = true
+
+[lib]
+name = "coder_extension_api"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+coder-context-fragments = { workspace = true }
+coder-protocol = { workspace = true }
+coder-tools = { workspace = true }

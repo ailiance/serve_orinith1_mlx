@@ -1,0 +1,26 @@
+[package]
+name = "coder-arg0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "coder_arg0"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+coder-apply-patch = { workspace = true }
+coder-exec-server = { workspace = true }
+coder-linux-sandbox = { workspace = true }
+coder-sandboxing = { workspace = true }
+coder-shell-escalation = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-home-dir = { workspace = true }
+dotenvy = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread"] }

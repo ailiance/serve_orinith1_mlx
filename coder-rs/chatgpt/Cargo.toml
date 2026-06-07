@@ -1,0 +1,32 @@
+[package]
+name = "coder-chatgpt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+coder-app-server-protocol = { workspace = true }
+coder-connectors = { workspace = true }
+coder-core = { workspace = true }
+coder-core-plugins = { workspace = true }
+coder-git-utils = { workspace = true }
+coder-login = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-plugin = { workspace = true }
+coder-utils-cli = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["full"] }
+
+[dev-dependencies]
+coder-utils-cargo-bin = { workspace = true }
+pretty_assertions = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+
+[lib]
+doctest = false

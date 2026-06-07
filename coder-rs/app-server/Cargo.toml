@@ -1,0 +1,130 @@
+[package]
+name = "coder-app-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "coder-app-server"
+path = "src/main.rs"
+
+[[bin]]
+name = "coder-app-server-test-notify-capture"
+path = "src/bin/notify_capture.rs"
+
+[lib]
+name = "coder_app_server"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+base64 = { workspace = true }
+axum = { workspace = true, default-features = false, features = [
+    "http1",
+    "json",
+    "tokio",
+    "ws",
+] }
+coder-analytics = { workspace = true }
+coder-arg0 = { workspace = true }
+coder-cloud-config = { workspace = true }
+coder-config = { workspace = true }
+coder-core = { workspace = true }
+coder-core-plugins = { workspace = true }
+coder-exec-server = { workspace = true }
+coder-extension-api = { workspace = true }
+coder-external-agent-migration = { workspace = true }
+coder-external-agent-sessions = { workspace = true }
+coder-features = { workspace = true }
+coder-guardian = { workspace = true }
+coder-git-utils = { workspace = true }
+coder-file-watcher = { workspace = true }
+coder-hooks = { workspace = true }
+coder-otel = { workspace = true }
+coder-plugin = { workspace = true }
+coder-shell-command = { workspace = true }
+coder-utils-cli = { workspace = true }
+coder-utils-pty = { workspace = true }
+coder-backend-client = { workspace = true }
+coder-file-search = { workspace = true }
+coder-chatgpt = { workspace = true }
+coder-login = { workspace = true }
+coder-image-generation-extension = { workspace = true }
+coder-memories-extension = { workspace = true }
+coder-web-search-extension = { workspace = true }
+coder-memories-write = { workspace = true }
+coder-mcp = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-models-manager = { workspace = true }
+coder-protocol = { workspace = true }
+coder-app-server-protocol = { workspace = true }
+coder-app-server-transport = { workspace = true }
+coder-feedback = { workspace = true }
+coder-rmcp-client = { workspace = true }
+coder-rollout = { workspace = true }
+coder-sandboxing = { workspace = true }
+coder-state = { workspace = true }
+coder-thread-store = { workspace = true }
+coder-tools = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-json-to-toml = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+futures = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+toml = { workspace = true }
+toml_edit = { workspace = true }
+tokio = { workspace = true, features = [
+    "io-std",
+    "macros",
+    "process",
+    "rt-multi-thread",
+    "signal",
+] }
+tokio-util = { workspace = true }
+tracing = { workspace = true, features = ["log"] }
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt", "json"] }
+uuid = { workspace = true, features = ["serde", "v7"] }
+
+[target.'cfg(windows)'.dependencies]
+coder-windows-sandbox = { workspace = true }
+
+[dev-dependencies]
+app_test_support = { workspace = true }
+axum = { workspace = true, default-features = false, features = [
+    "http1",
+    "json",
+    "tokio",
+] }
+base64 = { workspace = true }
+coder-model-provider-info = { workspace = true }
+coder-utils-cargo-bin = { workspace = true }
+core_test_support = { workspace = true }
+flate2 = { workspace = true }
+hmac = { workspace = true }
+opentelemetry = { workspace = true }
+opentelemetry_sdk = { workspace = true }
+pretty_assertions = { workspace = true }
+reqwest = { workspace = true, features = ["rustls-tls"] }
+rmcp = { workspace = true, default-features = false, features = [
+    "elicitation",
+    "server",
+    "transport-streamable-http-server",
+] }
+serial_test = { workspace = true }
+sha2 = { workspace = true }
+shlex = { workspace = true }
+tar = { workspace = true }
+tokio-tungstenite = { workspace = true }
+tracing-opentelemetry = { workspace = true }
+url = { workspace = true }
+wiremock = { workspace = true }

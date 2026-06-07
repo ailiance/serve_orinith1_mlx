@@ -1,0 +1,60 @@
+[package]
+name = "coder-exec-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+arc-swap = { workspace = true }
+async-trait = { workspace = true }
+axum = { workspace = true, features = ["http1", "tokio", "ws"] }
+base64 = { workspace = true }
+bytes = { workspace = true }
+coder-app-server-protocol = { workspace = true }
+coder-api = { workspace = true }
+coder-client = { workspace = true }
+coder-file-system = { workspace = true }
+coder-protocol = { workspace = true }
+coder-sandboxing = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-pty = { workspace = true }
+coder-utils-rustls-provider = { workspace = true }
+futures = { workspace = true }
+reqwest = { workspace = true, features = ["json", "rustls-tls", "stream"] }
+prost = "0.14.3"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+tokio = { workspace = true, features = [
+    "fs",
+    "io-std",
+    "io-util",
+    "macros",
+    "net",
+    "process",
+    "rt-multi-thread",
+    "sync",
+    "time",
+] }
+tokio-util = { workspace = true, features = ["rt"] }
+tokio-tungstenite = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+
+[dev-dependencies]
+anyhow = { workspace = true }
+coder-test-binary-support = { workspace = true }
+ctor = { workspace = true }
+http = { workspace = true }
+pretty_assertions = { workspace = true }
+serial_test = { workspace = true }
+tempfile = { workspace = true }
+test-case = "3.3.1"
+wiremock = { workspace = true }

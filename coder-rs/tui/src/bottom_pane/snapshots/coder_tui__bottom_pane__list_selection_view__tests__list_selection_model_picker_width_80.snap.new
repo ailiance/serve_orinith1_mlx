@@ -1,0 +1,14 @@
+---
+source: tui/src/bottom_pane/list_selection_view.rs
+assertion_line: 2464
+expression: "render_lines_with_width(&view, 80)"
+---
+                                                                                
+  Select Model and Effort                                                       
+                                                                                
+› 1. gpt-5.1-coder (current)  Optimized for Coder. Balance of reasoning         
+                              quality and coding ability.                       
+  2. gpt-5.1-coder-mini       Optimized for Coder. Cheaper, faster, but less    
+                              capable.                                          
+  3. gpt-4.1-coder            Legacy model. Use when you need compatibility     
+                              with older automations.

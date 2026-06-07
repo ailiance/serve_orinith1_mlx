@@ -1,0 +1,32 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-web-search-extension"
+version.workspace = true
+
+[lib]
+name = "coder_web_search_extension"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+coder-api = { workspace = true }
+coder-core = { workspace = true }
+coder-extension-api = { workspace = true }
+coder-features = { workspace = true }
+coder-login = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-model-provider-info = { workspace = true }
+coder-protocol = { workspace = true }
+coder-tools = { workspace = true }
+http = { workspace = true }
+schemars = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

@@ -1,0 +1,18 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-context-fragments"
+version.workspace = true
+
+[lib]
+name = "coder_context_fragments"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-protocol = { workspace = true }
+coder-utils-string = { workspace = true }

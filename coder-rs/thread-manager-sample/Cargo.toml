@@ -1,0 +1,18 @@
+[package]
+name = "coder-thread-manager-sample"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+# Keep this sample limited to a single Coder workspace dependency.
+# Add new Coder surface area to `coder-core-api` instead of depending on
+# additional `coder-*` crates here.
+coder-core-api = { workspace = true }
+tracing = { workspace = true }

@@ -1,0 +1,19 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-skills"
+version.workspace = true
+build = "build.rs"
+
+[lib]
+doctest = false
+name = "coder_skills"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-utils-absolute-path = { workspace = true }
+include_dir = { workspace = true }
+thiserror = { workspace = true }

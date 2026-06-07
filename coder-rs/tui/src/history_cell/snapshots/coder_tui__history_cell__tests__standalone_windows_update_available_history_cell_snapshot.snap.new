@@ -1,0 +1,14 @@
+---
+source: tui/src/history_cell/tests.rs
+assertion_line: 1084
+expression: rendered
+---
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✨ Update available! 0.0.0 -> 9.9.9                                                                        │
+│ Run powershell -ExecutionPolicy Bypass -c '$env:AILIANCE_CODER_NON_INTERACTIVE=1; irm                      │
+│ https://raw.githubusercontent.com/ailiance/ailiance-coder/main/scripts/install/install.ps1 | iex' to       │
+│ update.                                                                                                    │
+│                                                                                                            │
+│ See full release notes:                                                                                    │
+│ https://github.com/openai/coder/releases/latest                                                            │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

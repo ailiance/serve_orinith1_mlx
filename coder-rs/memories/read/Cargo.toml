@@ -1,0 +1,21 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-memories-read"
+version.workspace = true
+
+[lib]
+name = "coder_memories_read"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-protocol = { workspace = true }
+coder-shell-command = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

@@ -1,0 +1,8 @@
+---
+source: tui/src/chatwidget/tests/exec_flow.rs
+assertion_line: 636
+expression: combined
+---
+• Waited for background terminal · cargo test -p coder-core
+
+• Final response.

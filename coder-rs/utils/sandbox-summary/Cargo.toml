@@ -1,0 +1,21 @@
+[package]
+name = "coder-utils-sandbox-summary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-core = { workspace = true }
+coder-model-provider-info = { workspace = true }
+coder-protocol = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+
+[dev-dependencies]
+coder-utils-absolute-path = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lib]
+doctest = false

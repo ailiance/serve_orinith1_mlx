@@ -1,0 +1,47 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-memories-write"
+version.workspace = true
+
+[lib]
+name = "coder_memories_write"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true }
+coder-backend-client = { workspace = true }
+coder-core = { workspace = true }
+coder-config = { workspace = true }
+coder-features = { workspace = true }
+coder-git-utils = { workspace = true }
+coder-login = { workspace = true }
+coder-otel = { workspace = true }
+coder-protocol = { workspace = true }
+coder-rollout = { workspace = true }
+coder-rollout-trace = { workspace = true }
+coder-secrets = { workspace = true }
+coder-state = { workspace = true }
+coder-terminal-detection = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-output-truncation = { workspace = true }
+coder-utils-template = { workspace = true }
+futures = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["fs", "rt", "sync", "time"] }
+tracing = { workspace = true, features = ["log"] }
+uuid = { workspace = true, features = ["v4", "v5"] }
+
+[dev-dependencies]
+coder-models-manager = { workspace = true }
+core_test_support = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["fs", "macros"] }
+wiremock = { workspace = true }

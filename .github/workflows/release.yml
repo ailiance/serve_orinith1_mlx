@@ -1,0 +1,197 @@
+name: release
+
+# Construit et publie les binaires standalone d'ailiance_coder pour la matrice
+# de cibles (scripts/release/targets.txt) à chaque tag `rust-v<version>`.
+#
+# Contrat d'artefacts (cf. docs/plans/distribution-mise-en-oeuvre-ailiance.md) :
+#   - assets : ailiance-coder-<target>.tar.gz + ailiance-coder_SHA256SUMS
+#   - layout : bin/ailiance_coder, coder-path/rg, coder-resources/bwrap (Linux),
+#              coder-package.json — assemblé par scripts/release/package.sh.
+#
+# Points à valider/itérer en CI (non exécutables hors GitHub Actions) :
+#   - aarch64-unknown-linux-musl : compilation C de bubblewrap (crate coder-bwrap)
+#     via `cross` (toolchain + libcap pour la cible) ;
+#   - disponibilité exacte des assets ripgrep par cible (RG_VERSION) ;
+#   - packaging Windows : aligné ensuite avec install.ps1 (Tranche 3c, en attente de pwsh).
+
+on:
+  push:
+    tags:
+      - "rust-v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RG_VERSION: "14.1.1"
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            cross: false
+            rg_asset: ripgrep-14.1.1-x86_64-unknown-linux-musl
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-latest
+            cross: true
+            rg_asset: ripgrep-14.1.1-aarch64-unknown-linux-gnu
+          - target: x86_64-apple-darwin
+            os: macos-13
+            cross: false
+            rg_asset: ripgrep-14.1.1-x86_64-apple-darwin
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            cross: false
+            rg_asset: ripgrep-14.1.1-aarch64-apple-darwin
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            cross: false
+            rg_asset: ripgrep-14.1.1-x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version from tag
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF_NAME#rust-v}" >>"$GITHUB_ENV"
+
+      - name: Inject release version into Cargo.toml
+        shell: bash
+        run: |
+          sed -i.bak '0,/^version = "0.0.0"$/s//version = "'"$VERSION"'"/' coder-rs/Cargo.toml
+          rm -f coder-rs/Cargo.toml.bak
+          grep -q "^version = \"$VERSION\"$" coder-rs/Cargo.toml
+
+      - name: Install Rust toolchain and target
+        shell: bash
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add "${{ matrix.target }}"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: coder-rs
+          key: ${{ matrix.target }}
+
+      - name: Install Linux build deps (libcap for bubblewrap)
+        if: runner.os == 'Linux' && matrix.cross == false
+        run: sudo apt-get update && sudo apt-get install -y musl-tools libcap-dev
+
+      - name: Install cross
+        if: matrix.cross == true
+        shell: bash
+        run: cargo install cross --locked
+
+      - name: Build binaries
+        shell: bash
+        working-directory: coder-rs
+        run: |
+          # ailiance_coder for every target; the bwrap helper binary only on Linux
+          # (its build.rs compiles bubblewrap and is gated to target_os = linux).
+          packages="-p coder-cli"
+          case "${{ matrix.target }}" in
+            *linux*) packages="$packages -p coder-bwrap" ;;
+          esac
+          if [ "${{ matrix.cross }}" = "true" ]; then
+            cross build --release --target "${{ matrix.target }}" $packages
+          else
+            cargo build --release --target "${{ matrix.target }}" $packages
+          fi
+
+      - name: Fetch ripgrep
+        shell: bash
+        run: |
+          set -eu
+          base="https://github.com/BurntSushi/ripgrep/releases/download/${RG_VERSION}"
+          mkdir -p "$RUNNER_TEMP/rg"
+          case "${{ matrix.target }}" in
+            *windows*)
+              curl -fsSL "$base/${{ matrix.rg_asset }}.zip" -o "$RUNNER_TEMP/rg.zip"
+              unzip -j -o "$RUNNER_TEMP/rg.zip" '*/rg.exe' -d "$RUNNER_TEMP/rg"
+              echo "RG_PATH=$RUNNER_TEMP/rg/rg.exe" >>"$GITHUB_ENV"
+              ;;
+            *)
+              curl -fsSL "$base/${{ matrix.rg_asset }}.tar.gz" -o "$RUNNER_TEMP/rg.tar.gz"
+              tar -xzf "$RUNNER_TEMP/rg.tar.gz" -C "$RUNNER_TEMP/rg" --strip-components=1
+              echo "RG_PATH=$RUNNER_TEMP/rg/rg" >>"$GITHUB_ENV"
+              ;;
+          esac
+
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        working-directory: coder-rs
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/dist"
+          mkdir -p "$out"
+          bwrap_arg=""
+          case "${{ matrix.target }}" in
+            *linux*) bwrap_arg="--bwrap target/${{ matrix.target }}/release/bwrap" ;;
+          esac
+          ../scripts/release/package.sh \
+            --target "${{ matrix.target }}" \
+            --version "$VERSION" \
+            --bin "target/${{ matrix.target }}/release/ailiance_coder" \
+            --rg "$RG_PATH" \
+            --out "$out" \
+            $bwrap_arg
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        working-directory: coder-rs
+        run: |
+          set -eu
+          # Windows ships no bwrap; layout stays bin/ + coder-path/. The asset is
+          # consumed by install.ps1 (Tranche 3c) — keep this in sync once it lands.
+          out="$RUNNER_TEMP/dist"
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$out" "$stage/bin" "$stage/coder-path"
+          cp "target/${{ matrix.target }}/release/ailiance_coder.exe" "$stage/bin/ailiance_coder.exe"
+          cp "$RG_PATH" "$stage/coder-path/rg.exe"
+          printf '{\n  "name": "ailiance_coder",\n  "version": "%s",\n  "target": "%s"\n}\n' \
+            "$VERSION" "${{ matrix.target }}" >"$stage/coder-package.json"
+          archive="$out/ailiance-coder-${{ matrix.target }}.tar.gz"
+          tar -czf "$archive" -C "$stage" .
+          ( cd "$out" && sha256sum "ailiance-coder-${{ matrix.target }}.tar.gz" >>"ailiance-coder_SHA256SUMS" )
+
+      - name: Upload target artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: ${{ runner.temp }}/dist/*
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Aggregate assets and checksums
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p dist
+          # Tarballs from every target.
+          find artifacts -name 'ailiance-coder-*.tar.gz' -exec cp {} dist/ \;
+          # Merge per-target SHA256SUMS into one manifest.
+          find artifacts -name 'ailiance-coder_SHA256SUMS' -exec cat {} + \
+            | sort -u >dist/ailiance-coder_SHA256SUMS
+          ls -1 dist
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true

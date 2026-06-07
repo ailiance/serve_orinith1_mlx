@@ -1,0 +1,44 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-mcp"
+version.workspace = true
+
+[lib]
+name = "coder_mcp"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+async-channel = { workspace = true }
+coder-async-utils = { workspace = true }
+coder-api = { workspace = true }
+coder-config = { workspace = true }
+coder-exec-server = { workspace = true }
+coder-login = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-otel = { workspace = true }
+coder-plugin = { workspace = true }
+coder-protocol = { workspace = true }
+coder-rmcp-client = { workspace = true }
+coder-utils-plugins = { workspace = true }
+futures = { workspace = true }
+regex-lite = { workspace = true }
+rmcp = { workspace = true, default-features = false, features = ["base64", "macros", "schemars", "server"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha1 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "rt-multi-thread"] }
+tokio-util = { workspace = true, features = ["rt"] }
+tracing = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+rmcp = { workspace = true, default-features = false, features = ["base64", "macros", "schemars", "server"] }
+tempfile = { workspace = true }

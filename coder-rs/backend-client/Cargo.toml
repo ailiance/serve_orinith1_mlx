@@ -1,0 +1,28 @@
+[package]
+name = "coder-backend-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+coder-backend-openapi-models = { path = "../coder-backend-openapi-models" }
+coder-api = { workspace = true }
+coder-client = { workspace = true }
+coder-login = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-protocol = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = "1"

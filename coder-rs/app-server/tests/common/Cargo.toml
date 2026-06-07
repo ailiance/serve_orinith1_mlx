@@ -1,0 +1,38 @@
+[package]
+name = "app_test_support"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+base64 = { workspace = true }
+chrono = { workspace = true }
+coder-app-server-protocol = { workspace = true }
+coder-config = { workspace = true }
+coder-core = { workspace = true }
+coder-features = { workspace = true }
+coder-login = { workspace = true }
+coder-models-manager = { workspace = true }
+coder-protocol = { workspace = true }
+coder-utils-cargo-bin = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = [
+    "io-std",
+    "macros",
+    "process",
+    "rt-multi-thread",
+] }
+uuid = { workspace = true }
+wiremock = { workspace = true }
+core_test_support = { path = "../../../core/tests/common" }
+shlex = { workspace = true }

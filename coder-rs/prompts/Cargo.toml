@@ -1,0 +1,25 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-prompts"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "coder_prompts"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+coder-context-fragments = { workspace = true }
+coder-git-utils = { workspace = true }
+coder-execpolicy = { workspace = true }
+coder-protocol = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-template = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

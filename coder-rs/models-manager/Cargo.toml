@@ -1,0 +1,33 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-models-manager"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "coder_models_manager"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+coder-app-server-protocol = { workspace = true }
+coder-collaboration-mode-templates = { workspace = true }
+coder-login = { workspace = true }
+coder-otel = { workspace = true }
+coder-protocol = { workspace = true }
+coder-utils-output-truncation = { workspace = true }
+coder-utils-template = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["fs", "sync", "time"] }
+tracing = { workspace = true, features = ["log"] }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }

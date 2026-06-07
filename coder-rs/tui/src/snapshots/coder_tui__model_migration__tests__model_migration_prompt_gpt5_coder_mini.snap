@@ -1,0 +1,15 @@
+---
+source: tui/src/model_migration.rs
+expression: terminal.backend()
+---
+
+> Coder just got an upgrade. Introducing gpt-5.1-coder-mini.
+
+  We recommend switching from gpt-5-coder-mini to
+  gpt-5.1-coder-mini.
+
+  Optimized for coder. Cheaper, faster, but less capable.
+  Learn more about gpt-5.1-coder-mini at
+  https://www.coder.com/models/gpt-5.1-coder-mini
+
+  Press enter to continue

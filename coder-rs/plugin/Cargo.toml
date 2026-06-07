@@ -1,0 +1,19 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-plugin"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "coder_plugin"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-config = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-plugins = { workspace = true }
+thiserror = { workspace = true }

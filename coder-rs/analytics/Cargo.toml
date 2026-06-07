@@ -1,0 +1,34 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "coder-analytics"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "coder_analytics"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+coder-app-server-protocol = { workspace = true }
+coder-git-utils = { workspace = true }
+coder-login = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-plugin = { workspace = true }
+coder-protocol = { workspace = true }
+os_info = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha1 = { workspace = true }
+tokio = { workspace = true, features = [
+    "macros",
+    "rt-multi-thread",
+] }
+tracing = { workspace = true, features = ["log"] }
+
+[dev-dependencies]
+coder-utils-absolute-path = { workspace = true }
+pretty_assertions = { workspace = true }

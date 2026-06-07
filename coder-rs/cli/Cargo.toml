@@ -1,0 +1,103 @@
+[package]
+name = "coder-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "ailiance_coder"
+path = "src/main.rs"
+
+[lib]
+name = "coder_cli"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+clap_complete = { workspace = true }
+coder-app-server = { workspace = true }
+coder-app-server-daemon = { workspace = true }
+coder-app-server-protocol = { workspace = true }
+coder-app-server-test-client = { workspace = true }
+coder-arg0 = { workspace = true }
+coder-api = { workspace = true }
+coder-chatgpt = { workspace = true }
+coder-cloud-tasks = { path = "../cloud-tasks" }
+coder-utils-cli = { workspace = true }
+coder-config = { workspace = true }
+coder-core = { workspace = true }
+coder-core-plugins = { workspace = true }
+coder-exec = { workspace = true }
+coder-exec-server = { workspace = true }
+coder-execpolicy = { workspace = true }
+coder-features = { workspace = true }
+coder-git-utils = { workspace = true }
+coder-install-context = { workspace = true }
+coder-login = { workspace = true }
+coder-memories-write = { workspace = true }
+coder-mcp = { workspace = true }
+coder-mcp-server = { workspace = true }
+coder-model-provider = { workspace = true }
+coder-models-manager = { workspace = true }
+coder-plugin = { workspace = true }
+coder-protocol = { workspace = true }
+coder-responses-api-proxy = { workspace = true }
+coder-rmcp-client = { workspace = true }
+coder-rollout = { workspace = true }
+coder-rollout-trace = { workspace = true }
+coder-sandboxing = { workspace = true }
+coder-state = { workspace = true }
+coder-stdio-to-uds = { workspace = true }
+coder-terminal-detection = { workspace = true }
+coder-tui = { workspace = true }
+coder-utils-absolute-path = { workspace = true }
+coder-utils-path = { workspace = true }
+crossterm = { workspace = true }
+http = { workspace = true }
+libc = { workspace = true }
+os_info = { workspace = true }
+owo-colors = { workspace = true }
+regex-lite = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+supports-color = { workspace = true }
+sys-locale = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = [
+    "io-std",
+    "macros",
+    "net",
+    "process",
+    "rt-multi-thread",
+    "signal",
+    "time",
+] }
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
+unicode-segmentation = { workspace = true }
+url = { workspace = true }
+which = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+coder_windows_sandbox = { package = "coder-windows-sandbox", path = "../windows-sandbox-rs" }
+windows-sys = { version = "0.52", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+] }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+assert_matches = { workspace = true }
+coder-utils-cargo-bin = { workspace = true }
+insta = { workspace = true }
+predicates = { workspace = true }
+pretty_assertions = { workspace = true }
+sqlx = { workspace = true }
