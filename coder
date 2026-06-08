@@ -1,0 +1,33 @@
+#!/bin/sh
+# Lanceur de développement d'ailiance_coder.
+#
+# Évite le « cd coder-rs && cargo run » : compile au besoin puis lance le binaire
+# en transmettant les arguments, tout en conservant le répertoire courant de
+# l'appelant (l'agent opère là où vous l'invoquez, pas dans coder-rs/).
+#
+#   ./coder                 # lance le TUI dans le répertoire courant
+#   ./coder exec "..."      # mode exec non interactif
+#   ./coder --version
+#   ./coder config-start    # assistant de configuration
+#
+# Build de dev (profil debug) par défaut — rapide à recompiler. Pour un binaire
+# optimisé installé sur le PATH, voir scripts/install/install.sh.
+
+set -eu
+
+repo_root=$(cd -- "$(dirname -- "$0")" && pwd)
+manifest="$repo_root/coder-rs/Cargo.toml"
+
+# rustup résout le toolchain via le répertoire courant, pas via --manifest-path.
+# Lancé hors de coder-rs/, cargo prendrait le toolchain par défaut (souvent trop
+# ancien pour le workspace). On force donc le canal épinglé par rust-toolchain.toml.
+channel=$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\(.*\)"/\1/p' \
+  "$repo_root/coder-rs/rust-toolchain.toml")
+
+if [ -n "$channel" ]; then
+  exec cargo "+${channel}" run --manifest-path "$manifest" \
+    -p coder-cli --bin ailiance_coder -- "$@"
+else
+  exec cargo run --manifest-path "$manifest" \
+    -p coder-cli --bin ailiance_coder -- "$@"
+fi

@@ -328,20 +328,58 @@ Feature: Cohérence des cibles de distribution
 > disponibilité exacte des assets ripgrep par cible, packaging Windows à aligner
 > avec `install.ps1` (T3c, en attente de `pwsh`).
 
-### Tranche 5 — `update` branché sur le canal ailiance · statut : à formuler
+### Tranche 5 — `update` standalone-only · statut : implémentée (2026-06-07)
 
-Comportements pressentis : `update` (release build) récupère la dernière version
-depuis `ailiance/ailiance-coder`, déclenche `install.sh`/`.ps1` ailiance (ou
-affiche la commande `curl|sh`) ; **retirer les chemins npm/brew** (le fork a
-supprimé npm). Tests via `mock_github_latest_release` (boucle externe = check ;
-le self-update réel `curl|sh` reste **vérif manuelle**, non automatisable). Gherkin
-à écrire juste avant impl.
+Le repointage du dépôt + des URLs d'installeur a été fait en T1a. Cette tranche
+**retire les chemins npm/bun/brew morts** (le fork ne distribue qu'en standalone,
+cohérent avec `install.sh`) : variantes `NpmGlobalLatest`/`BunGlobalLatest`/
+`BrewUpgrade` supprimées de `UpdateAction`, `from_install_context` mappe
+npm/bun/brew/other → `None`, `check_for_update` simplifié au seul fetch GitHub,
+const Homebrew + struct `HomebrewCaskInfo` + module `npm_registry` retirés.
 
-### Tranche 6 — Image Docker · statut : à formuler
+```gherkin
+Feature: Mise à jour standalone-only
+  Scenario: Un install standalone propose la mise à jour curl|sh ailiance
+    Given un binaire installé en standalone (Unix)
+    When la commande update détermine l'action
+    Then elle ré-exécute l'installeur ailiance via curl|sh
 
-Dockerfile multi-stage (build musl → image runtime minimale) ; `docker run`
-provisionne le home et exécute `--version`. Test d'acceptation **gaté**
-(`skip_if_no_docker!`, sur le modèle des macros `skip_if_*` existantes).
+  Scenario: Un install non géré n'a pas de chemin de mise à jour
+    Given un contexte d'install npm, bun ou brew
+    When on calcule l'action de mise à jour
+    Then aucune action n'est proposée (None)
+```
+
+**Vérifié** : `from_install_context` (npm/bun/brew → `None`) couvert par
+`maps_install_context_to_update_action` (vert) ; `cargo check --release -p coder-tui`
+clean (code release-gated) ; 0 référence aux variantes retirées dans le workspace ;
+fichiers clippy-clean. Le self-update réel `curl|sh` reste une **vérif manuelle**.
+
+> **Hors-scope noté** : `cli/src/doctor/updates.rs` garde un check Homebrew
+> indépendant (diagnostic `doctor`, non branché sur `UpdateAction`) — à nettoyer
+> séparément. Et `coder-windows-sandbox/build.rs` a un `clippy::expect_used`
+> **préexistant** (présent dans `HEAD`) qui ferait échouer le clippy `-D warnings`
+> du workspace — indépendant de cette tranche.
+
+### Tranche 6 — Image Docker · statut : en cours (2026-06-07)
+
+[`Dockerfile`](../../Dockerfile) multi-stage : builder `rust:slim` compile
+`ailiance_coder` (`AILIANCE_CODER_SKIP_BWRAP_BUILD=1` — on s'appuie sur le bwrap
+système du runtime), runtime `debian:stable-slim` + apt `bubblewrap ripgrep git
+ca-certificates`, smoke de build `RUN ailiance_coder --version`. `.dockerignore`
+exclut `target/`.
+
+**Diagnostic build (corrigé)** : la crate `v8` (runtime JS code-mode) télécharge
+sa lib statique prébuildée ; `rust:slim` n'a ni `python3` ni `curl` → panique
+`curl: No such file`. Fix : ajout de `curl`/`ca-certificates`/`python3` au builder.
+Second correctif : `find_coder_home()` exige que `AILIANCE_CODER_HOME` existe →
+ajout d'un `mkdir -p` dans l'étage runtime.
+
+**Vérifié (2026-06-07)** : `docker build` exit 0 (image 394 MB) ;
+`docker run --rm ailiance-coder:test --version` → `coder-cli 0.0.0` **sans
+avertissement** ; `bwrap` + `rg` présents (`/usr/bin/`) ; home provisionné.
+Statut : **validée**. (`.dockerignore` exclut `target/` + le lanceur `/coder`
+pour stabiliser le cache.)
 
 ### Tranche 7 — Provisioning du home au 1er lancement · statut : à formuler
 
@@ -357,13 +395,19 @@ racine absente/injoignable → **dégradation propre** (message, on saute) ; rac
 utilisateur surcharge. Tests : fixture `git_skill_catalog` locale + wiremock
 distant. Réutilise `load_skills_from_roots` et `ext/skills`.
 
-### Tranche 9 — Documentation de référence CODER_HOME (Volet A) · statut : à formuler
+### Tranche 9 — Documentation de référence CODER_HOME (Volet A) · statut : implémentée (2026-06-07)
 
-`docs/reference/coder-home.md` (français, dev/ops) décrivant chaque entrée
-(rôle, sensibilité, reset/backup, portabilité), avec renvois vers les docs de
-crates (`coder-state.md`, `coder-config.md`). Comportement testable (anti-dérive) :
-un test de **couverture** asserte que chaque constante de chemin connue du home
-apparaît dans la doc.
+[`docs/reference/coder-home.md`](../reference/coder-home.md) (français, dev/ops)
+décrit chaque entrée (rôle, sensibilité, reset/backup, portabilité multi-machine),
+avec renvois vers `coder-utils-home-dir`/`coder-config`/`coder-state`. Couvre :
+`AILIANCE_CODER_HOME` (+ `AILIANCE_CODER_SQLITE_HOME`), `config.toml`, `auth.json`
+(secret), `proxy/ca.key|ca.pem` (CA critique), les 4 bases (`state_5`/`logs_2`/
+`goals_1`/`memories_1.sqlite`), `sessions/`, `skills/`, `history.jsonl`,
+`installation_id`, `version.json`, `packages/standalone/`, caches.
+
+**Vérifié** (`coder-rs/cli/tests/coder_home_doc.rs`, verts) : `coder_home_doc_covers_known_entries`
+(chaque entrée présente) + `documented_sqlite_db_filenames_match_coder_state` (les noms
+de bases du doc == constantes `coder-state` → un bump de schéma force la mise à jour).
 
 ```gherkin
 Feature: Documentation exhaustive de CODER_HOME

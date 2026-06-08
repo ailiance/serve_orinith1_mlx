@@ -62,6 +62,12 @@ curl -s -X POST https://gateway.ailiance.fr/v1/chat/completions \
 
 ## `GET /v1/models`
 
+> **Format minimal** : cette réponse ne porte **aucune métadonnée de capacité**
+> (contexte, raisonnement, troncature…), d'où l'avertissement « Model metadata
+> not found » côté client. Le **contrat enrichi** que la gateway devrait servir
+> pour l'introspection dynamique est spécifié dans
+> [gateway-models-metadata-spec.md](gateway-models-metadata-spec.md).
+
 Retourne une liste OpenAI standard. Chaque entrée est un **alias** logique :
 
 ```json

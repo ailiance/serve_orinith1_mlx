@@ -109,4 +109,13 @@ mod tests {
             "http://127.0.0.1:8080/repos/ailiance/ailiance-coder/releases/latest"
         );
     }
+
+    #[test]
+    fn github_api_base_defaults_to_public_api() {
+        // The override env var is read by github_api_base(); when it is unset the
+        // public GitHub API is used. Guarded so a set env var doesn't fail the run.
+        if std::env::var_os("AILIANCE_CODER_GITHUB_API").is_none() {
+            assert_eq!(github_api_base(), "https://api.github.com");
+        }
+    }
 }

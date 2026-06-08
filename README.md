@@ -27,7 +27,49 @@ cargo build --release --bin ailiance_coder
 > AILIANCE_CODER_SKIP_BWRAP_BUILD=1 cargo build --release --bin ailiance_coder
 > ```
 
-Recettes de développement utiles dans le [`justfile`](justfile) : `just codex` (run), `just exec`, `just test`, `just fmt`, `just clippy`.
+### Lanceur de développement — `./coder`
+
+Pour éviter le `cd coder-rs && cargo run`, un lanceur à la racine compile au besoin
+puis exécute le binaire en transmettant les arguments, **dans le répertoire courant** :
+
+```bash
+./coder                 # TUI dans le répertoire courant
+./coder exec "..."      # mode exec non interactif
+./coder --version
+./coder config-start    # assistant de configuration
+```
+
+Profil debug (recompilation rapide) ; le lanceur force le toolchain épinglé quel
+que soit le répertoire d'appel. Autres recettes de dev dans le [`justfile`](justfile)
+(nécessite [`just`](https://github.com/casey/just)) : `just test`, `just fmt`, `just clippy`.
+
+## Installation (binaires)
+
+> Ces canaux nécessitent une **release publiée** sur le dépôt
+> `ailiance/ailiance-coder`. Les binaires standalone (Linux, macOS, Windows) sont
+> produits par [`.github/workflows/release.yml`](.github/workflows/release.yml) à
+> chaque tag `rust-v<version>`.
+
+### Script d'installation — Linux / macOS
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ailiance/ailiance-coder/main/scripts/install/install.sh | sh
+```
+
+Windows (PowerShell) : [`scripts/install/install.ps1`](scripts/install/install.ps1).
+Le script télécharge la tarball de la dernière release, **vérifie son empreinte
+SHA-256**, l'installe sous `~/.ailiance_coder/packages/standalone/` et expose la
+commande `ailiance_coder` sur le PATH (`ailiance_coder update` la met à jour).
+
+### Image Docker
+
+```sh
+docker build -t ailiance-coder .
+docker run --rm -it ailiance-coder --version
+```
+
+L'image (Debian slim) embarque `ailiance_coder` + `ripgrep` + `bubblewrap` et
+provisionne `~/.ailiance_coder`.
 
 ## Configurer un endpoint compatible OpenAI
 
@@ -85,8 +127,10 @@ L'endpoint cible doit implémenter `POST /responses` en streaming SSE (sémantiq
 - [`docs/architecture-analyse.md`](docs/architecture-analyse.md) — vue d'ensemble de l'architecture.
 - [`docs/reference/`](docs/reference/) — référence par crate : rôle et interfaces publiques de chaque fichier (122 crates), plus :
   - [`docs/reference/model-api.md`](docs/reference/model-api.md) — l'API modèle en détail + guide de configuration.
+  - [`docs/reference/coder-home.md`](docs/reference/coder-home.md) — référence dev/ops du dossier `~/.ailiance_coder` (contenu, sensibilité, reset/backup).
   - [`docs/reference/crate-rename-map.md`](docs/reference/crate-rename-map.md) — table de correspondance `codex` → `coder`.
 - [`docs/plans/fork-ailiance-coder.md`](docs/plans/fork-ailiance-coder.md) — plan d'implémentation du fork.
+- [`docs/plans/distribution-mise-en-oeuvre-ailiance.md`](docs/plans/distribution-mise-en-oeuvre-ailiance.md) — plan de distribution (install, packaging, release, Docker).
 
 ## Organisation du code
 

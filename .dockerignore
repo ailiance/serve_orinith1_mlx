@@ -1,0 +1,11 @@
+# Garde le contexte de build minimal : on n'embarque pas les artefacts de build,
+# le VCS, ni les dépendances JS. Exclure les fichiers hors-build volatils stabilise
+# aussi le cache (une modif du lanceur ne doit pas invalider la couche cargo).
+**/target
+**/.git
+**/node_modules
+**/*.log
+.omc
+.claude
+/coder
+docs/plans/*-agent-*.md
