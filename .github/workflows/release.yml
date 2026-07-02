@@ -55,7 +55,7 @@ jobs:
             cross: false
             rg_asset: ripgrep-14.1.1-x86_64-pc-windows-msvc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve version from tag
         shell: bash
