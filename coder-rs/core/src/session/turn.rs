@@ -1800,6 +1800,11 @@ async fn try_run_sampling_request(
     let mut needs_follow_up = false;
     let mut last_agent_message: Option<String> = None;
     let mut active_item: Option<TurnItem> = None;
+    // Fallback buffer for assistant text streamed as `output_text.delta` before
+    // any message item is opened. Some Responses servers misorder events and
+    // never send `output_item.added`/`output_item.done` for the message; without
+    // this buffer the answer would be silently dropped. Materialized at Completed.
+    let mut orphan_assistant_text = String::new();
     let mut active_tool_argument_diff_consumer: Option<(
         String,
         Box<dyn ToolArgumentDiffConsumer>,
@@ -2069,6 +2074,39 @@ async fn try_run_sampling_request(
                     &mut assistant_message_stream_parsers,
                 )
                 .await;
+                // Fallback: if the server streamed the assistant message as
+                // orphaned `output_text.delta` (no message item ever opened/closed)
+                // and nothing else captured a message, materialize the buffered
+                // text now so the answer is emitted and returned instead of lost.
+                if last_agent_message.is_none() && !orphan_assistant_text.is_empty() {
+                    tracing::warn!(
+                        "recovering assistant text streamed without a message item ({} chars)",
+                        orphan_assistant_text.len()
+                    );
+                    let mut ctx = HandleOutputCtx {
+                        sess: sess.clone(),
+                        turn_context: turn_context.clone(),
+                        turn_store: Arc::clone(&turn_store),
+                        tool_runtime: tool_runtime.clone(),
+                        cancellation_token: cancellation_token.child_token(),
+                    };
+                    let item = ResponseItem::Message {
+                        id: None,
+                        role: "assistant".to_string(),
+                        content: vec![ContentItem::OutputText {
+                            text: std::mem::take(&mut orphan_assistant_text),
+                        }],
+                        phase: None,
+                    };
+                    match handle_output_item_done(&mut ctx, item, None).await {
+                        Ok(output_result) => {
+                            if let Some(agent_message) = output_result.last_agent_message {
+                                last_agent_message = Some(agent_message);
+                            }
+                        }
+                        Err(err) => break Err(err),
+                    }
+                }
                 sess.record_token_usage_info(&turn_context, token_usage.as_ref())
                     .await;
                 should_emit_token_count = true;
@@ -2111,7 +2149,9 @@ async fn try_run_sampling_request(
                             .await;
                     }
                 } else {
-                    error_or_panic("OutputTextDelta without active item".to_string());
+                    // No message item was opened for this text (server misordering):
+                    // buffer it so the answer is recovered at Completed, not lost.
+                    orphan_assistant_text.push_str(&delta);
                 }
             }
             ResponseEvent::ToolCallInputDelta {
@@ -2150,7 +2190,7 @@ async fn try_run_sampling_request(
                     sess.send_event(&turn_context, EventMsg::ReasoningContentDelta(event))
                         .await;
                 } else {
-                    error_or_panic("ReasoningSummaryDelta without active item".to_string());
+                    tracing::error!("ReasoningSummaryDelta without active item");
                 }
             }
             ResponseEvent::ReasoningSummaryPartAdded { summary_index } => {
@@ -2165,7 +2205,7 @@ async fn try_run_sampling_request(
                         });
                     sess.send_event(&turn_context, event).await;
                 } else {
-                    error_or_panic("ReasoningSummaryPartAdded without active item".to_string());
+                    tracing::error!("ReasoningSummaryPartAdded without active item");
                 }
             }
             ResponseEvent::ReasoningContentDelta {
@@ -2186,7 +2226,7 @@ async fn try_run_sampling_request(
                     sess.send_event(&turn_context, EventMsg::ReasoningRawContentDelta(event))
                         .await;
                 } else {
-                    error_or_panic("ReasoningRawContentDelta without active item".to_string());
+                    tracing::error!("ReasoningRawContentDelta without active item");
                 }
             }
         }

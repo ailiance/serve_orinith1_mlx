@@ -286,3 +286,16 @@ Gabarit : [`_TEMPLATE.md`](_TEMPLATE.md) · Plan d'ensemble :
 
 🎉 **Documentation du workspace `coder-rs` complète** — 116 crates, couches 0 → 27.
 Voir le plan : [`../../../docs/plans/documentation-crates-coder-rs.md`](../../../docs/plans/documentation-crates-coder-rs.md)
+
+
+# Le log de la TUI (le crash y est toujours)
+tail -f ~/.ailiance_coder/log/coder-tui.log
+
+# Retrouver un crash
+grep -niE "panic|error|without active item" ~/.ailiance_coder/log/coder-tui.log
+
+# Lancer avec traces max (les vars s'appliquent aussi à la TUI)
+RUST_BACKTRACE=full RUST_LOG=debug ailiance_coder
+
+# Santé config/provider/auth
+ailiance_coder doctor

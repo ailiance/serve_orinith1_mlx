@@ -107,10 +107,16 @@ struct ResponseCompleted {
 
 #[derive(Debug, Deserialize)]
 struct ResponseCompletedUsage {
+    // A local server may emit a partial `usage` object (e.g. omitting
+    // `input_tokens`); default missing counters to 0 rather than failing to
+    // parse `response.completed` (which would surface as a stream disconnect).
+    #[serde(default)]
     input_tokens: i64,
     input_tokens_details: Option<ResponseCompletedInputTokensDetails>,
+    #[serde(default)]
     output_tokens: i64,
     output_tokens_details: Option<ResponseCompletedOutputTokensDetails>,
+    #[serde(default)]
     total_tokens: i64,
 }
 

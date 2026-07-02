@@ -34,7 +34,7 @@ const MAX_REQUEST_MAX_RETRIES: u64 = 100;
 
 const OPENAI_PROVIDER_NAME: &str = "AilianceFr";
 pub const OPENAI_PROVIDER_ID: &str = "ailiance";
-pub const AILIANCE_CODER_BASE_URL: &str = "https://gateway.ailiance.fr/";
+pub const AILIANCE_CODER_BASE_URL: &str = "https://gateway.ailiance.fr/v1";
 const AMAZON_BEDROCK_PROVIDER_NAME: &str = "Amazon Bedrock";
 pub const AMAZON_BEDROCK_PROVIDER_ID: &str = "amazon-bedrock";
 pub const AMAZON_BEDROCK_GPT_5_5_MODEL_ID: &str = "openai.gpt-5.5";
